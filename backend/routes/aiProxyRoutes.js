@@ -25,8 +25,8 @@ router.use((req, res, next) => {
 
 const upload = multer({ storage: multer.memoryStorage() });
 
-router.post("/resumes/upload", uploadResumeToAI);
-router.post("/resumes/scan-face", scanResumeFace);
+router.post("/resumes/upload", upload.any(), uploadResumeToAI);
+router.post("/resumes/scan-face", upload.any(), scanResumeFace);
 router.post("/resumes/:resumeId/reference-image", upload.single("image"), uploadResumeReferenceImage);
 router.post("/resumes/:resumeId/face-vector", updateResumeFaceVector);
 router.post("/interviews/start", startAIInterview);

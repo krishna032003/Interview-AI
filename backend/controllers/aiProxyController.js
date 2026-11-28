@@ -109,8 +109,8 @@ const proxyStream = async (req, res, path) => {
   }
 };
 
-export const uploadResumeToAI = (req, res) => proxyStream(req, res, "/api/resumes/upload");
-export const scanResumeFace = (req, res) => proxyStream(req, res, "/api/resumes/scan-face");
+export const uploadResumeToAI = (req, res) => proxyMultipart(req, res, "/api/resumes/upload");
+export const scanResumeFace = (req, res) => proxyMultipart(req, res, "/api/resumes/scan-face");
 export const uploadResumeReferenceImage = (req, res) =>
   proxyMultipart(req, res, `/api/resumes/${req.params.resumeId}/reference-image`);
 export const updateResumeFaceVector = (req, res) => proxyJson(req, res, `/api/resumes/${req.params.resumeId}/face-vector`);
