@@ -1,0 +1,18 @@
+# robots.txt for Interview AI
+# https://interview-ai-admin-dashboard.vercel.app/
+
+User-agent: *
+Allow: /
+Allow: /login
+Allow: /register
+
+# Exclude authentication sub-steps, candidate rooms, and private endpoints
+Disallow: /otp
+Disallow: /forgot
+Disallow: /interviewcheck/
+Disallow: /userform/
+Disallow: /interviewroom
+Disallow: /startinterview
+Disallow: /api/
+
+Sitemap: https://interview-ai-admin-dashboard.vercel.app/sitemap.xml
