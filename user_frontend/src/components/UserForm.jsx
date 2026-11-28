@@ -282,10 +282,12 @@ const UserForm = () => {
 
     setIsLoading(true);
     try {
+      const cleanName = (form.username || "").trim();
+      const cleanEmail = (form.email || "").trim();
       const formData = new FormData();
       formData.append('file', form.resume);
-      formData.append('name', form.username);
-      formData.append('email', form.email);
+      formData.append('name', cleanName);
+      formData.append('email', cleanEmail);
 
       if (candidateImageVector) {
         formData.append("candidate_image_vector", JSON.stringify(candidateImageVector));
@@ -301,7 +303,8 @@ const UserForm = () => {
       const result = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(result.error || result.message || `Upload failed (${response.status})`);
+        const detailMsg = result.details ? Object.values(result.details).flat().join(", ") : "";
+        throw new Error(detailMsg ? `${result.error}: ${detailMsg}` : (result.error || result.message || `Upload failed (${response.status})`));
       }
 
       const userIdFromUpload = result.candidate_id;
@@ -309,8 +312,8 @@ const UserForm = () => {
       const reportResult = await createReport(
         sessionId,
         result.candidate_id,
-        form.email,
-        form.username,
+        cleanEmail,
+        cleanName,
         resolvedInterviewerId
       );
 
@@ -394,7 +397,8 @@ const UserForm = () => {
     setIsLoading(true);
 
     try {
-      const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/check_session/${sessionId}/${form.email}`);
+      const cleanEmail = form.email.trim();
+      const res = await fetch(`${process.env.REACT_APP_API_BASE_URL}/check_session/${sessionId}/${encodeURIComponent(cleanEmail)}`);
       const data = await res.json();
 
       if (!data.emailExists) return setError("Email not found. Register first.");

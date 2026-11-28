@@ -20,12 +20,15 @@ def upload_resume():
     name_header = request.headers.get("X-Candidate-Name")
     email_header = request.headers.get("X-Candidate-Email")
     
+    raw_name = urllib.parse.unquote(name_header) if name_header else request.form.get("name") or request.form.get("username")
+    raw_email = urllib.parse.unquote(email_header) if email_header else request.form.get("email")
+
     data = {
         "file": request.files.get("file"),
         "candidate_image": request.files.get("candidate_image"),
         "candidate_image_vector": request.form.get("candidate_image_vector"),
-        "name": urllib.parse.unquote(name_header) if name_header else request.form.get("name") or request.form.get("username"),
-        "email": urllib.parse.unquote(email_header) if email_header else request.form.get("email"),
+        "name": raw_name.strip() if isinstance(raw_name, str) else raw_name,
+        "email": raw_email.strip() if isinstance(raw_email, str) else raw_email,
     }
 
     logger.info(f"Extracted data for validation: file={data['file'] is not None}, name={data['name']}, email={data['email']}")
