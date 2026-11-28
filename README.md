@@ -53,7 +53,7 @@ Interview-AI/
 | Backend API | Node.js, Express, MongoDB Atlas |
 | AI Engine | Python, Flask, Gradio (HF Spaces), PostgreSQL (Neon), Redis (Upstash) |
 | Auth | Firebase Authentication |
-| AI Model | Google Gemini (`gemini-3-flash-preview`) |
+| AI Model | Google Gemini (`gemini-3.5-flash-lite`) |
 | TTS | Kyutai Pocket-TTS (via HuggingFace) |
 | Email | Gmail SMTP via Nodemailer |
 | Hosting | Vercel (frontend + backend), HuggingFace Spaces ZeroGPU (AI engine) |
@@ -85,7 +85,7 @@ API_KEY=your_flask_api_key
 DATABASE_URL=postgresql://<user>:<pass>@<host>/<db>?sslmode=require
 REDIS_URL=rediss://default:<pass>@<host>:6379
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3-flash-preview
+GEMINI_MODEL=gemini-3.5-flash-lite
 HF_TOKEN=your_huggingface_read_token
 PRELOAD_TTS=true
 NUMBER_OF_QUESTIONS=6
