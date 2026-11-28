@@ -1,76 +1,107 @@
-# Interview AI – AI-Powered Interview Platform
+# 🤖 Interview-AI — AI-Powered Automated Hiring Platform
 
-Interview AI is a full-stack AI-driven interview platform that enables organizations to schedule, conduct, and evaluate interviews automatically. It uses speech recognition, AI-powered dynamic questioning (via Google Gemini), client-side facial analysis + embedding verification, Pocket-TTS voice synthesis, and structured reporting.
+An end-to-end AI hiring platform that lets recruiters create campaigns, invite candidates, and get structured hire/reject reports — all automatically.
+
+[![Recruiter Portal](https://img.shields.io/badge/Recruiter%20Portal-hire--karo--ai.vercel.app-blue?style=for-the-badge)](https://hire-karo-ai.vercel.app)
+[![Candidate Portal](https://img.shields.io/badge/Candidate%20Portal-interviewkaro.vercel.app-green?style=for-the-badge)](https://interviewkaro.vercel.app)
+[![AI Engine](https://img.shields.io/badge/AI%20Engine-HF%20Spaces-yellow?style=for-the-badge)](https://krishna032003-interview-ai-engine.hf.space)
+
+---
+
+## 🌐 Live Deployments
+
+| Service | URL | Host |
+|---|---|---|
+| 🏢 **Recruiter Portal** | https://hire-karo-ai.vercel.app | Vercel |
+| 👤 **Candidate Portal** | https://interviewkaro.vercel.app | Vercel |
+| ⚙️ **Node.js Backend API** | https://interview-ai-backend-sigma.vercel.app | Vercel |
+| 🤖 **AI Engine (Flask)** | https://krishna032003-interview-ai-engine.hf.space | HF Spaces (ZeroGPU) |
+
+---
 
 ## 📁 Project Structure
 
-This project consists of 4 main services, which must all be running simultaneously in development.
-
 ```
-project-root/
-│
-├── backend/          # Node.js + Express backend (MongoDB) for core app management (users, campaigns, payments, basic reports).
-├── ai/               # Python + Flask AI engine (PostgreSQL + Redis) for real-time interview generation, TTS, and Face Verification.
-├── frontend/         # React application for the Admin / HR Dashboard.
-└── user_frontend/    # React application for the Candidate Interview Experience.
+Interview-AI/
+├── frontend/         # React — Recruiter / HR Dashboard
+├── user_frontend/    # React — Candidate Interview Experience
+├── backend/          # Node.js + Express — Auth, campaigns, emails, payments
+└── ai/               # Python + Flask — AI engine (questions, TTS, resume parsing)
 ```
 
 ---
 
-## 🛠️ Prerequisites
+## 🌟 Features
 
-Make sure you have the following installed on your machine:
-* **Node.js** (v18 or later)
-* **Python** (v3.10 or later)
-* **Redis** (Cloud Redis URL such as Redis Labs, or a local Redis server)
-* **MongoDB Atlas** account (or local MongoDB)
-* **PostgreSQL** database (Cloud like NeonDB, or local PostgreSQL)
-* Accounts / keys for active APIs:
-  * **Google Gemini API** (`GEMINI_API_KEY`)
-  * **Hugging Face Token** (`HF_TOKEN` for Pocket-TTS model access)
-  * **Google Firebase Service Account** (Auth)
+- **Campaign Management** — Create interview campaigns with custom roles, JD, skill tags, number of questions, and pass threshold
+- **Candidate Invites** — Bulk CSV upload or manual invite; sends personalized email links
+- **AI Interview Engine** — Dynamic question generation via Google Gemini based on resume + prior answers
+- **Resume Parsing** — Extracts skills, experience, and education from uploaded PDFs
+- **Text-to-Speech** — Kyutai Pocket-TTS voice synthesis for interviewer voice
+- **Proctoring** — Browser-side `face-api.js` identity verification pre- and mid-interview
+- **AI Reports** — Structured hire/reject recommendations with technical, HR, and general scores
+- **Bulk Outcomes** — Send selection/rejection emails to all campaign candidates
 
 ---
 
-## ⚙️ Environment Variables Setup
+## 🛠️ Tech Stack
 
-The `.env` files are already pre-configured in all four service directories. Only create or edit them if setting up from scratch or rotating keys:
+| Layer | Technology |
+|---|---|
+| Recruiter Frontend | React, Tailwind CSS |
+| Candidate Frontend | React |
+| Backend API | Node.js, Express, MongoDB Atlas |
+| AI Engine | Python, Flask, Gradio (HF Spaces), PostgreSQL (Neon), Redis (Upstash) |
+| Auth | Firebase Authentication |
+| AI Model | Google Gemini (`gemini-3-flash-preview`) |
+| TTS | Kyutai Pocket-TTS (via HuggingFace) |
+| Email | Gmail SMTP via Nodemailer |
+| Hosting | Vercel (frontend + backend), HuggingFace Spaces ZeroGPU (AI engine) |
 
-### 1. `backend/.env`
+---
+
+## ⚙️ Environment Variables
+
+> **Never commit real `.env` files.** Use the `.env.example` files in each service directory as a reference.
+
+### `backend/.env`
 ```env
 PORT=8000
 JWT_SECRET=your_secure_random_jwt_secret
-MONGO_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/<database>?retryWrites=true&w=majority
-AI_BACKEND_URL=http://127.0.0.1:5000
+MONGO_URI=mongodb+srv://<user>:<pass>@cluster.mongodb.net/<db>?retryWrites=true&w=majority
+AI_BACKEND_URL=https://krishna032003-interview-ai-engine.hf.space   # production
 AI_BACKEND_API_KEY=your_flask_api_key
+USER_FRONTEND_URL=https://interviewkaro.vercel.app
 ALLOW_MOCK_PAYMENT=true
-
-# Firebase settings
-FIREBASE_SERVICE_ACCOUNT={ "type": "...", "project_id": "...", ... }
+GMAIL_USER=your@gmail.com
+GMAIL_APP_PASSWORD=your_gmail_app_password
+FIREBASE_SERVICE_ACCOUNT={"type":"service_account","project_id":"..."}
 ```
 
-### 2. `ai/.env`
+### `ai/.env`
 ```env
-HOST=127.0.0.1
-PORT=5000
-ENV=development
+ENV=production
 API_KEY=your_flask_api_key
-DATABASE_URL=postgresql://<user>:<pass>@<database-host>/<db>?sslmode=require
-REDIS_URL=redis://<user>:<pass>@<redis-host>:<port>
+DATABASE_URL=postgresql://<user>:<pass>@<host>/<db>?sslmode=require
+REDIS_URL=rediss://default:<pass>@<host>:6379
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.1-flash-lite
-HF_TOKEN=your_huggingface_token
+GEMINI_MODEL=gemini-3-flash-preview
+HF_TOKEN=your_huggingface_read_token
 PRELOAD_TTS=true
-NUMBER_OF_QUESTIONS=8
+NUMBER_OF_QUESTIONS=6
+INTERVIEW_SESSION_TTL_SECONDS=3600
 ```
 
-### 3. `frontend/.env` (Admin / HR)
+### `frontend/.env` (Recruiter)
 ```env
 REACT_APP_API_BASE_URL=http://localhost:8000/api
 REACT_APP_USER_URL=http://localhost:3001
+REACT_APP_FIREBASE_API_KEY=...
+REACT_APP_FIREBASE_AUTH_DOMAIN=...
+REACT_APP_FIREBASE_PROJECT_ID=...
 ```
 
-### 4. `user_frontend/.env` (Candidate / User)
+### `user_frontend/.env` (Candidate)
 ```env
 PORT=3001
 REACT_APP_API_BASE_URL=http://localhost:8000/api
@@ -80,65 +111,65 @@ REACT_APP_FLASK_API_KEY=your_flask_api_key
 
 ---
 
-## 🚀 Setup & Launch Guide
+## 🚀 Local Development
 
-To run the full stack, open **4 separate terminal windows** in the project root and run one service per terminal.
+You need **4 terminals** running simultaneously.
 
-> **Note:** Everything (`.env` files and dependencies) is already set up in this project. On this machine (or if extracted with dependencies), skip the `install` steps and run only the final start command in each terminal. On a fresh machine without `node_modules`/Python packages, run the commented install step once.
+### Prerequisites
+- Node.js v18+
+- Python 3.10+
+- A Redis instance (Upstash free tier works)
+- A PostgreSQL instance (Neon free tier works)
+- MongoDB Atlas account
+- Google Gemini API key
+- HuggingFace account + read token
 
-### 1. Launch the AI Engine (Terminal 1)
-This service handles dynamic question generation, resume parsing, Pocket-TTS synthesis, and face embedding verification. Database tables are bootstrapped automatically on startup.
-```powershell
+### 1. AI Engine
+```bash
 cd ai
-
-# First-time setup only (if packages are not already installed):
-# pip install -r requirements.txt
-# (On Python 3.14+, install runtime dependencies without tf-keras/deepface if tensorflow wheels are unavailable)
-
-# Start the Flask AI server
+pip install -r requirements.txt
 python -m app.main
+# Runs on http://127.0.0.1:5000
 ```
-_Runs on `http://127.0.0.1:5000` (health check: `/health/live`, `/health/ready`)_
 
-### 2. Launch the Node Core Backend (Terminal 2)
-This handles authentication, campaigns, emails, and candidate data.
-```powershell
+### 2. Node.js Backend
+```bash
 cd backend
-# First-time setup only: npm install
+npm install
 npm start
+# Runs on http://localhost:8000
 ```
-_Runs on `http://localhost:8000`_
 
-### 3. Launch the Admin / HR Dashboard (Terminal 3)
-```powershell
+### 3. Recruiter Dashboard
+```bash
 cd frontend
-# First-time setup only: npm install
+npm install
 npm start
+# Runs on http://localhost:3000
 ```
-_Runs on `http://localhost:3000`_
 
-### 4. Launch the Candidate UI (Terminal 4)
-```powershell
+### 4. Candidate Portal
+```bash
 cd user_frontend
-# First-time setup only: npm install
+npm install
 npm start
+# Runs on http://localhost:3001
 ```
-_Runs on `http://localhost:3001`_
+
+> 💡 Or just run `start_all.bat` on Windows to launch all 4 services at once.
 
 ---
 
-## 🌟 Core Features
-* **Interview Session Scheduling:** Create timed campaigns and generate candidate access links.
-* **Proctoring & Identity Check:** Browser-side `face-api.js` + TensorFlow.js proctoring paired with Euclidean-distance face embedding verification pre- and mid-interview.
-* **AI-Driven Question Flow:** Generates dynamic technical and non-technical questions in real-time using Google Gemini based on the candidate's resume and prior responses.
-* **Speech-to-Text & Text-to-Speech:** Web Speech API recognition paired with Kyutai Pocket-TTS voice synthesis (`audio.wav` voice cloning).
-* **Comprehensive AI Reports:** Evaluates candidate competency (Technical, HR, and General metrics) and generates structured hire/reject recommendations.
-* **Bulk Outcome Management:** Send selection and rejection emails to campaign participants.
+## 🔒 Security
+
+- All API routes protected with `API_KEY` header validation
+- Firebase JWT tokens validate recruiter dashboard endpoints
+- CORS configured on both Flask and Express
+- Secrets stored in `.env` files (never committed — see `.gitignore`)
+- `.env.example` files provided for reference
 
 ---
 
-## 🔒 Security Practices
-* API key validation using `API_KEY` / `REACT_APP_FLASK_API_KEY`.
-* CORS configuration on Flask & Express.
-* Database URLs and secrets segregated via `.env` (`dotenv`).
-* Firebase JWT tokens validate protected HR endpoints.
+## 📄 License
+
+MIT — feel free to fork and build on it!
