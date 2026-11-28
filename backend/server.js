@@ -32,6 +32,15 @@ app.use(async (req, res, next) => {
   }
 });
 
+// Health & root status routes
+app.get("/", (req, res) => {
+  res.json({ status: "ok", service: "Interview-AI Backend API" });
+});
+
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok", service: "Interview-AI Backend API" });
+});
+
 // Register routes - Specific routes first to avoid shadowing
 app.use("/api/ai", aiProxyRoutes);
 app.use("/api/campaign", campaignRoutes);
