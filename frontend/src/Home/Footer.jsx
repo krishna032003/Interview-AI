@@ -29,10 +29,12 @@ export default function Footer({ onProductNavigate }) {
       ],
     },
     {
-      heading: "Company",
+      heading: "Legal & Support",
       links: [
-        { label: "About", href: "#top-anchor" },
-        { label: "Get Started", href: "/login" },
+        { label: "Terms & Conditions", href: "/terms" },
+        { label: "Privacy Policy", href: "/privacy" },
+        { label: "Refund Policy", href: "/refund-policy" },
+        { label: "Contact Us", href: "/contact" },
       ],
     },
   ];

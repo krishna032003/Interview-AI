@@ -14,6 +14,7 @@ import ForgotPasswordPage from "./form/ForgotPasswordPage.jsx";
 
 /* ── Main dashboard shell ─────────────────────── */
 import Home from "./Home/Home.jsx";
+import LegalPage from "./Home/LegalPages.jsx";
 
 /* ── Global reset only (per-component CSS imported locally) ── */
 import "./App.css";
@@ -37,6 +38,10 @@ function App() {
         <Route path="/register" element={<PublicRoute><RegistrationPage /></PublicRoute>} />
         <Route path="/otp" element={<OtpPage />} />
         <Route path="/forgot" element={<PublicRoute><ForgotPasswordPage /></PublicRoute>} />
+        <Route path="/terms" element={<LegalPage type="terms" />} />
+        <Route path="/privacy" element={<LegalPage type="privacy" />} />
+        <Route path="/refund-policy" element={<LegalPage type="refund" />} />
+        <Route path="/contact" element={<LegalPage type="contact" />} />
 
         {/* Catch-all: redirect any unknown URL to root */}
         <Route path="*" element={<Navigate to="/" replace />} />
