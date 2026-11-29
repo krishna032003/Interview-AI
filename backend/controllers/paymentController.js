@@ -3,6 +3,18 @@ import Razorpay from "razorpay";
 import User from "../models/User.js";
 import PaymentTransaction from "../models/PaymentTransaction.js";
 
+/** Returns true when global mock payments are enabled or the user's email is in TEST_USER_EMAILS. */
+const isMockAllowedForUser = async (userId) => {
+  if (process.env.ALLOW_MOCK_PAYMENT === "true") return true;
+  const allowlist = (process.env.TEST_USER_EMAILS || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  if (allowlist.length === 0) return false;
+  const user = await User.findById(userId).select("email").lean();
+  return Boolean(user?.email && allowlist.includes(user.email.trim().toLowerCase()));
+};
+
 // GET /api/payment/balance
 export const getCreditsBalance = async (req, res) => {
   try {
@@ -59,7 +71,7 @@ export const createRazorpayOrder = async (req, res) => {
 
     const keyId = process.env.RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
-    const allowMockPayment = process.env.ALLOW_MOCK_PAYMENT === "true";
+    const allowMockPayment = await isMockAllowedForUser(userId);
 
     let order;
     let isMock = false;
@@ -147,8 +159,8 @@ export const verifyRazorpayPayment = async (req, res) => {
 
     let isSignatureValid = false;
 
-    if (isMockOrder && process.env.ALLOW_MOCK_PAYMENT === "true") {
-      // Mock order verification for testing without live Razorpay account
+    if (isMockOrder && (await isMockAllowedForUser(userId))) {
+      // Mock order verification for testing or allowlisted TEST_USER_EMAILS
       isSignatureValid = true;
     } else if (razorpay_signature && razorpay_payment_id) {
       const generatedSignature = crypto
